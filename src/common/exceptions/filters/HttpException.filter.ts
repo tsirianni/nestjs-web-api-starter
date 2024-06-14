@@ -8,20 +8,17 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { HttpArgumentsHost } from '@nestjs/common/interfaces';
-import BadRequestException from '../BadRequest.exception';
+
 import DatabaseException from '../Database.exception';
-import { UnprocessableEntityException } from '../UnprocessableEntity.exception';
 
 interface FormattedException {
   message?: string;
   timestamp?: string;
   statusCode?: HttpStatus;
-  validationIssues?: object[];
-  type?: string;
 }
 
-@Catch(HttpException, DatabaseException, UnprocessableEntityException)
-export class HttpExceptionFilter implements ExceptionFilter {
+@Catch(HttpException, DatabaseException)
+export default class HttpExceptionFilter implements ExceptionFilter {
   formatException(exception: any, ctx: HttpArgumentsHost) {
     const response = ctx.getResponse<Response>();
     const status = exception.getStatus() || HttpStatus.INTERNAL_SERVER_ERROR;
@@ -31,23 +28,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       timestamp: new Date().toISOString(),
     };
 
-    if (exception.validationIssues) {
-      formattedException.validationIssues = [...exception.validationIssues];
-    }
-
-    if (exception.type) {
+    if (exception.message) {
       formattedException.message = exception.message;
-      formattedException.type = exception.type;
     }
 
     // Log and return error
-    if (
-      !(
-        exception instanceof BadRequestException ||
-        exception instanceof UnauthorizedException ||
-        UnprocessableEntityException
-      )
-    ) {
+    if (!(exception instanceof UnauthorizedException)) {
       // eslint-disable-next-line no-console
       console.log(exception);
     }
