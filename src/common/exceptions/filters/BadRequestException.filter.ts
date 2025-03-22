@@ -1,11 +1,6 @@
-import {
-  ExceptionFilter,
-  Catch,
-  ArgumentsHost,
-  HttpStatus,
-} from '@nestjs/common';
-import { Response } from 'express';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common';
 import { HttpArgumentsHost } from '@nestjs/common/interfaces';
+import { Response } from 'express';
 
 import BadRequestException from '../BadRequest.exception';
 
@@ -33,8 +28,6 @@ export default class BadRequestExceptionFilter implements ExceptionFilter {
 
   catch(exception: BadRequestException, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
-    const formattedException = this.formatException(exception, ctx);
-
-    return formattedException;
+    return this.formatException(exception, ctx);
   }
 }
